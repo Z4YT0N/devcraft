@@ -1,0 +1,345 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Design tokens — extracted from the Figma source of truth
+   "DevCraft — Home Page - Desktop" (1920 × 8702)
+   ------------------------------------------------------------------ */
+@theme {
+  /* Brand + surfaces */
+  --color-brand: #5547eb;
+  --color-brand-deep: #0b0b47;
+  --color-ink: #05051a; /* Dark Blue/06 — page background */
+  --color-panel: #050523; /* Dark Blue/08 — navbar, badge base */
+  --color-card: #04041b; /* card gradient base */
+
+  /* Text */
+  --color-fg: #ffffff;
+  --color-muted: #b3b3b3; /* Grey/70 — body copy */
+  --color-muted-2: #98989a; /* Grey/60 — inactive nav */
+  --color-muted-3: #7e7e81; /* Grey/50 — captions */
+
+  --color-hairline: rgba(255, 255, 255, 0.1);
+
+  /* Type */
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+
+  /* Radii */
+  --radius-field: 10px;
+  --radius-pill: 12px;
+  --radius-card: 16px;
+  --radius-panel: 20px;
+  --radius-orb: 100px;
+
+  /* Motion */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 180ms;
+  --duration-base: 300ms;
+  --duration-slow: 700ms;
+
+  /* Layout */
+  --container-content: 1597px; /* section content width in the design */
+  --container-nav: 1820px; /* the navbar is wider than the sections */
+
+  --breakpoint-xs: 26.25rem; /* 420px */
+  --breakpoint-3xl: 108rem; /* 1728px */
+
+  /* ----------------------------------------------------------------
+     Fluid scale. Every value below reaches its exact Figma size at a
+     1920px viewport (value / 1920 × 100 = the vw term) and scales down
+     proportionally, so the design keeps its proportions on real screens
+     instead of rendering at 1920-scale from 1024px upward.
+     ---------------------------------------------------------------- */
+  --space-2xs: clamp(6px, 0.42vw, 8px); /* 8 */
+  --space-xs: clamp(8px, 0.63vw, 12px); /* 12 */
+  --space-sm: clamp(10px, 0.73vw, 14px); /* 14 */
+  --space-md: clamp(12px, 1.04vw, 20px); /* 20 */
+  --space-lg: clamp(16px, 1.25vw, 24px); /* 24 */
+  --space-xl: clamp(18px, 1.56vw, 30px); /* 30 */
+  --space-2xl: clamp(22px, 2.08vw, 40px); /* 40 */
+  --space-3xl: clamp(26px, 2.6vw, 50px); /* 50 */
+  --space-4xl: clamp(36px, 3.13vw, 60px); /* 60 */
+  --space-5xl: clamp(48px, 5.21vw, 100px); /* 100 — section padding */
+
+  /* Navbar — deliberately tighter than the Figma frame, which draws a
+     131px bar at 1920. These land it around 76px at 1440 / 92px at 1920. */
+  --nav-pad-y: clamp(8px, 0.83vw, 16px);
+  --size-nav-py: clamp(8px, 0.78vw, 15px);
+  --size-logo: clamp(34px, 2.6vw, 50px);
+
+  /* Component sizes */
+  --size-nav-gap: clamp(18px, 1.88vw, 36px);
+  --size-nav-px: clamp(16px, 1.56vw, 30px);
+  --size-orb-pad: clamp(9px, 1.04vw, 20px); /* 20 */
+  --size-orb-icon: clamp(15px, 1.56vw, 30px); /* 30 */
+  --size-avatar: clamp(72px, 7.81vw, 150px); /* 150 */
+  --size-ring-pad: clamp(11px, 1.56vw, 30px); /* 30 */
+  --size-mark: clamp(72px, 5.16vw, 99px); /* 99 — hero + footer orb */
+  --size-tile: clamp(84px, 8.85vw, 170px); /* 170 */
+  --size-crosshair: clamp(52px, 3.96vw, 76px); /* 76 */
+  --size-tech: clamp(48px, 3.85vw, 74px); /* 74 */
+  --size-project-badge: clamp(56px, 4.58vw, 88px); /* 88 */
+  --size-control: clamp(44px, 3.13vw, 60px); /* 60 */
+  --size-faq-toggle: clamp(38px, 2.71vw, 52px); /* 52 */
+}
+
+@layer base {
+  :root {
+    /* Gutters interpolate linearly from the mobile floor to the Figma
+       value at 1920 (161px for sections, 50px for the wider navbar). */
+    --gutter: clamp(20px, 9.13vw - 14.2px, 161px);
+    --gutter-nav: clamp(16px, 2.2vw + 7.75px, 50px);
+
+    /* Gap above the navbar — kept tighter than the side gutter so the bar
+       sits closer to the top of the viewport. */
+    --nav-top: clamp(10px, 1.25vw, 24px);
+
+    /* Total space the sticky navbar occupies, so the hero can pull its
+       glow up behind it. Bar = 2×outer padding + pill (2×pad + line). */
+    --nav-h: calc(var(--nav-top) + 2 * var(--nav-pad-y) + 2 * var(--size-nav-py) + 27px);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 140px;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--color-ink);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--color-brand);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+}
+
+@layer components {
+  .container-page {
+    width: 100%;
+    max-width: calc(var(--container-content) + var(--gutter) * 2);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  /* The navbar spans wider than the section grid (1820 vs 1597 at 1920). */
+  .container-nav {
+    width: 100%;
+    max-width: calc(var(--container-nav) + var(--gutter-nav) * 2);
+    margin-inline: auto;
+    padding-inline: var(--gutter-nav);
+  }
+
+  /* Vertical rhythm — 100px top and bottom at 1920 gives the uniform
+     200px gap the design keeps between every section. */
+  .section-y {
+    padding-block: var(--space-5xl);
+  }
+
+  /* --- Fluid type (Figma desktop values are the maximum) ----------- */
+  .text-display {
+    font-size: clamp(2.125rem, 3.55vw, 4.25rem); /* 68px */
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  .text-h2 {
+    font-size: clamp(1.75rem, 3.13vw, 3.75rem); /* 60px */
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .text-h3 {
+    font-size: clamp(1.5rem, 1.98vw, 2.375rem); /* 38px */
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+  .text-h4 {
+    font-size: clamp(1.25rem, 1.46vw, 1.75rem); /* 28px */
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+  }
+  .text-lead {
+    font-size: clamp(1rem, 0.94vw, 1.125rem); /* 18px */
+    line-height: 1.5;
+  }
+  .text-meta {
+    font-size: clamp(0.875rem, 0.84vw, 1rem); /* 16px */
+    line-height: 1.5;
+  }
+
+  /* --- Surfaces ---------------------------------------------------- */
+  /* Frosted card: two white edge sheens over a dark diagonal base. */
+  .surface-card {
+    background-image:
+      linear-gradient(213deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 42%),
+      linear-gradient(33deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 42%),
+      linear-gradient(232deg, var(--color-card) 0%, rgba(5, 5, 35, 0) 100%);
+    border: 1px solid var(--color-hairline);
+  }
+
+  /* Dark inset chip used by badges and the secondary button. */
+  .surface-chip {
+    background-image: radial-gradient(
+      120% 320% at 50% -40%,
+      var(--color-card) 0%,
+      var(--color-panel) 100%
+    );
+    border: 1px solid var(--color-hairline);
+    box-shadow: inset 0 0 12px 4px var(--color-brand-deep);
+  }
+
+  /* Translucent orb used by the hero social ring. */
+  .surface-orb {
+    background-image: linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.05) 0%,
+      rgba(255, 255, 255, 0) 109%
+    );
+    backdrop-filter: blur(6px);
+    box-shadow:
+      inset 0 0 53px -39px var(--color-brand),
+      inset 0 1px 1px 0 rgba(255, 255, 255, 0.25);
+  }
+
+  .shadow-brand-inset {
+    box-shadow: inset 0 0 14px 8px rgba(255, 255, 255, 0.25);
+  }
+
+  /* Heading fill: solid white fading out toward the baseline. */
+  .text-gradient {
+    background-image: linear-gradient(
+      to bottom,
+      #ffffff 26.5%,
+      rgba(255, 255, 255, 0.25) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Purple wash behind the hero and the CTA band. */
+  .glow-top {
+    background-image: radial-gradient(
+      125% 62% at 50% 0%,
+      #5547eb 0%,
+      rgba(65, 55, 182, 0.75) 25%,
+      rgba(45, 38, 130, 0.5) 50%,
+      rgba(25, 21, 78, 0.25) 75%,
+      rgba(5, 5, 26, 0) 100%
+    );
+  }
+
+  /* Hero social ring. The design spreads the orbs across the whole content
+     column (LinkedIn sits far right, at 83% of it), so positions are stored
+     as two tracks: a compressed one for small screens and the true Figma
+     spread from `lg` up. */
+  .orbit-orb {
+    left: var(--x);
+    top: var(--y);
+  }
+  @media (min-width: 1024px) {
+    .orbit-orb {
+      left: var(--lx);
+    }
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer utilities {
+  .animate-marquee {
+    animation: marquee 38s linear infinite;
+  }
+  .animate-orbit {
+    animation: orbit 26s linear infinite;
+  }
+  .animate-orbit-reverse {
+    animation: orbit 26s linear infinite reverse;
+  }
+  .animate-float {
+    animation: float 7s ease-in-out infinite;
+  }
+  .animate-pulse-ring {
+    animation: pulse-ring 4s ease-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-marquee,
+    .animate-orbit,
+    .animate-orbit-reverse,
+    .animate-float,
+    .animate-pulse-ring {
+      animation: none !important;
+    }
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.5;
+  }
+  70% {
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
