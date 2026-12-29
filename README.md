@@ -152,3 +152,10 @@ active nav item, a focus-trapped and scroll-locked mobile menu, real `aria-expan
 
 Push to GitHub, import at [vercel.com/new](https://vercel.com/new) (Next.js preset is detected),
 add `NEXT_PUBLIC_SITE_URL`, deploy.
+
+---
+
+## Credits
+
+This is a front-end implementation of the Figma design linked above, with demo content ("John Doe").
+The design, photos, project images and brand logos belong to their owners.
